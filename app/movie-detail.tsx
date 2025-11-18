@@ -17,6 +17,21 @@ import { getMovieDetailsTMDB, getTMDBImageUrl } from '@/services/tmdbApi';
 import { getMovieDetails as getOMDbDetails } from '@/services/omdbApi';
 import type { MovieDetails } from '@/types/movie';
 
+const PosterImage: React.FC<{ uri: string; style?: any }> = ({ uri, style }) => {
+  const [failed, setFailed] = useState(false);
+  const source = failed || !uri || uri === 'N/A'
+    ? require('../assets/images/splash-icon.png')
+    : { uri };
+  return (
+    <Image
+      source={source}
+      style={style}
+      onError={() => setFailed(true)}
+      resizeMode="cover"
+    />
+  );
+};
+
 export default function MovieDetailScreen() {
   const { theme } = useTheme();
   const params = useLocalSearchParams();
@@ -156,15 +171,7 @@ export default function MovieDetailScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Poster */}
-        <Image
-          source={{
-            uri: movie.Poster !== 'N/A'
-              ? movie.Poster
-              : 'https://via.placeholder.com/300x450/1a1a1a/ffffff?text=No+Image'
-          }}
-          style={styles.poster}
-          resizeMode="cover"
-        />
+        <PosterImage uri={movie.Poster} style={styles.poster} />
 
         {/* Content */}
         <View style={styles.content}>

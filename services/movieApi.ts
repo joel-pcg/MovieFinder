@@ -4,16 +4,10 @@ import { Movie } from '@/types/movie';
 
 export const searchMovies = async (query: string): Promise<Movie[]> => {
     try {
-        console.log('=== Starting movie search ===');
-        console.log('Query:', query);
-
         // 1. Intentar con TMDB primero (mejor para multiidioma)
-        console.log('Trying TMDB first...');
         const tmdbResults = await searchMoviesMultiLanguage(query);
 
         if (tmdbResults.length > 0) {
-            console.log(`✅ TMDB found ${tmdbResults.length} results`);
-
             const moviesMap = new Map<string, Movie>();
 
             tmdbResults.forEach((movie: TMDBMovie) => {
@@ -36,12 +30,9 @@ export const searchMovies = async (query: string): Promise<Movie[]> => {
         }
 
         // 2. Fallback a OMDb si TMDB no encuentra nada
-        console.log('⚠️ TMDB found nothing, trying OMDb...');
         const omdbResults = await searchOMDb(query);
 
         if (omdbResults.length > 0) {
-            console.log(`✅ OMDb found ${omdbResults.length} results`);
-
             const moviesMap = new Map<string, Movie>();
 
             omdbResults.forEach((movie: OMDbMovie) => {
@@ -62,10 +53,8 @@ export const searchMovies = async (query: string): Promise<Movie[]> => {
             return Array.from(moviesMap.values());
         }
 
-        console.log('❌ No results from any API');
         return [];
     } catch (error) {
-        console.error('Error searching movies:', error);
-        throw error;
+        return [];
     }
 };

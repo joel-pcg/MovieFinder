@@ -40,44 +40,31 @@ export interface OMDbMovieDetails {
 export const searchMovies = async (query: string): Promise<OMDbMovie[]> => {
     try {
         const url = `${OMDB_BASE_URL}?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(query.toLocaleLowerCase())}`;
-        console.log('Fetching URL:', url); // DEBUG
-
         const response = await fetch(url);
         const data = await response.json();
 
-        console.log('API Response:', data); // DEBUG
-
         if (data.Response === 'True') {
-            console.log('Movies found:', data.Search.length); // DEBUG
             return data.Search;
         } else {
-            console.log('API Error:', data.Error); // DEBUG
-            throw new Error(data.Error || 'No movies found');
+            return [];
         }
     } catch (error) {
-        console.error('Error searching movies:', error);
-        throw error;
+        return [];
     }
 };
 
 export const getMovieDetails = async (imdbID: string): Promise<OMDbMovieDetails> => {
     try {
         const url = `${OMDB_BASE_URL}?apikey=${OMDB_API_KEY}&i=${imdbID}&plot=full`;
-        console.log('Fetching movie details URL:', url); // DEBUG
-
         const response = await fetch(url);
         const data = await response.json();
-
-        console.log('Movie details response:', data); // DEBUG
 
         if (data.Response === 'True') {
             return data;
         } else {
-            console.log('API Error:', data.Error); // DEBUG
             throw new Error(data.Error || 'Movie not found');
         }
     } catch (error) {
-        console.error('Error getting movie details:', error);
         throw error;
     }
 };

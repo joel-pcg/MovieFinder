@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   Platform,
+  Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -20,6 +21,20 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { Movie } from '@/types/movie';
 import { searchMovies } from '@/services/movieApi';
 
+const PosterImage: React.FC<{ uri: string; style?: any }> = ({ uri, style }) => {
+  const [failed, setFailed] = useState(false);
+  const source = failed || !uri || uri === 'N/A'
+    ? require('../assets/images/splash-icon.png')
+    : { uri };
+  return (
+    <Image
+      source={source}
+      style={style}
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
 export default function HomeScreen() {
   const { theme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
@@ -27,6 +42,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [noResults, setNoResults] = useState(false);
+  const [clearHover, setClearHover] = useState(false);
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -43,7 +59,6 @@ export default function HomeScreen() {
         setNoResults(true);
       }
     } catch (error) {
-      console.log('No se encontraron resultados');
       setMovies([]);
       setNoResults(true);
     } finally {
@@ -89,24 +104,49 @@ export default function HomeScreen() {
       {/* Search Section */}
       <View style={styles.searchSection}>
         <View style={styles.searchContainer}>
-          <TextInput
-            style={[
-              styles.searchInput,
-              {
-                backgroundColor: theme.cardBackground,
-                borderColor: theme.border,
-                color: theme.text,
-              },
-            ]}
-            placeholder="Buscar película..."
-            placeholderTextColor={theme.textSecondary}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            onSubmitEditing={handleSearch}
-            returnKeyType="search"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
+          <View style={styles.searchInputWrapper}>
+            <TextInput
+              style={[
+                styles.searchInput,
+                {
+                  backgroundColor: theme.cardBackground,
+                  borderColor: theme.border,
+                  color: theme.text,
+                  paddingRight: 56,
+                },
+              ]}
+              placeholder="Buscar película..."
+              placeholderTextColor={theme.textSecondary}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onSubmitEditing={handleSearch}
+              returnKeyType="search"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            {searchQuery.length > 0 && (
+              <Pressable
+                style={[
+                  styles.clearIconButton,
+                  {
+                    backgroundColor:
+                      Platform.OS === 'web' && clearHover ? '#E6F0FF' : theme.cardBackground,
+                    borderColor: theme.border,
+                  },
+                ]}
+                onPress={clearResults}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                onHoverIn={() => {
+                  if (Platform.OS === 'web') setClearHover(true);
+                }}
+                onHoverOut={() => {
+                  if (Platform.OS === 'web') setClearHover(false);
+                }}
+              >
+                <Ionicons name="close" size={18} color={theme.textSecondary} />
+              </Pressable>
+            )}
+          </View>
           <TouchableOpacity
             style={[styles.searchButton, { backgroundColor: '#4A90E2' }]}
             onPress={handleSearch}
@@ -117,18 +157,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {hasSearched && (
-        <TouchableOpacity
-          style={[styles.clearButton, { backgroundColor: theme.cardBackground }]}
-          onPress={clearResults}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="refresh" size={16} color={theme.text} />
-          <Text style={[styles.clearButtonText, { color: theme.text }]}>
-            Limpiar resultados
-          </Text>
-        </TouchableOpacity>
-      )}
+      
 
       {/* Content */}
       <View style={styles.content}>
@@ -186,7 +215,7 @@ export default function HomeScreen() {
                 onPress={() => handleMoviePress(item)}
                 activeOpacity={0.8}
               >
-                <Image source={{ uri: item.poster }} style={styles.moviePoster} />
+                <PosterImage uri={item.poster} style={styles.moviePoster} />
                 <View style={styles.movieInfo}>
                   <Text style={[styles.movieTitle, { color: theme.text }]} numberOfLines={2}>
                     {item.title}
@@ -236,14 +265,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  searchInput: {
+  searchInputWrapper: {
     flex: 1,
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  searchInput: {
+    width: '100%',
     height: 50,
     paddingHorizontal: 20,
     fontSize: 16,
     borderWidth: 1,
     borderRadius: 12,
     marginRight: 12,
+  },
+  clearIconButton: {
+    position: 'absolute',
+    right: 14,
+    top: 11,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchButton: {
     width: 50,
